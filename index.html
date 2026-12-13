@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>スライドカンタン｜箇条書きから、授業用の大きな文字のスライドを自動で作る</title>
+<meta name="description" content="「# 見出し」「- 箇条書き」「> 大きな一言」「? 問い」「! 答え」と書くだけで、教室の後ろからでも読める大きな文字のスライドになります。文字は画面いっぱいに自動で調整、箇条書きを1つずつ出す、答えは押すまでかくす、タイマーつきのスライドも。黒板・白・黒・見やすい配色、配布用の印刷も。">
+<meta name="theme-color" content="#b91c1c">
+<meta property="og:title" content="スライドカンタン｜箇条書きから、授業用の大きな文字のスライドを自動で作る">
+<meta property="og:type" content="website">
+<meta property="og:description" content="「# 見出し」「- 箇条書き」「> 大きな一言」「? 問い」「! 答え」と書くだけで、教室の後ろからでも読める大きな文字のスライドになります。文字は画面いっぱいに自動で調整、箇条書きを1つずつ出す、答えは押すまでかくす、タイマーつきのスライドも。黒板・白・黒・見やすい配色、配布用の印刷も。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="スライドカンタン">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#b91c1c}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.sk{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:12px;align-items:start}
+@media(max-width:900px){.sk{grid-template-columns:1fr}}
+#src{min-height:62vh;font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.6}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.th{border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:pointer;position:relative}
+.th.on{border-color:#b91c1c}
+.th .n{position:absolute;left:4px;top:2px;font-size:11px;font-weight:800;opacity:.7}
+.sl{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;container-type:size}
+.sl .in{position:absolute;inset:5% 6%;display:flex;flex-direction:column;justify-content:center}
+.sl h1{margin:0 0 .35em;font-weight:900;line-height:1.2}
+.sl ul{margin:0;padding-left:1.1em;line-height:1.45}
+.sl ul ul{font-size:.8em;margin:.1em 0}
+.sl li{margin:.12em 0}
+.sl li.hid{visibility:hidden}
+.sl .big{font-weight:900;text-align:center;line-height:1.3}
+.sl .q{font-weight:900;line-height:1.35}
+.sl .a{margin-top:.5em;font-weight:900;border-radius:.3em;padding:.15em .4em;display:inline-block}
+.sl .a.hid{opacity:0}
+.sl .tmr{font-weight:900;font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.sl .pg{position:absolute;right:1.5%;bottom:1.5%;font-size:2.2cqh;opacity:.5}
+.T-board{background:#24513f;color:#f8fafc}.T-board h1{color:#fde047}.T-board .a{background:#fde04733;color:#fde047}
+.T-white{background:#fff;color:#111827}.T-white h1{color:#b91c1c}.T-white .a{background:#fee2e2;color:#b91c1c}
+.T-dark{background:#0f172a;color:#e2e8f0}.T-dark h1{color:#7dd3fc}.T-dark .a{background:#0ea5e933;color:#7dd3fc}
+.T-hc{background:#000;color:#ffff00}.T-hc h1{color:#fff}.T-hc .a{background:#ffffff;color:#000}
+.T-cream{background:#fdf6e3;color:#3b3024}.T-cream h1{color:#1d4ed8}.T-cream .a{background:#dbeafe;color:#1d4ed8}
+#show{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;cursor:none}
+#show .sl{width:min(100vw,177.78vh);height:auto}
+#show .bar{position:fixed;left:0;right:0;bottom:0;height:5px;background:#ffffff22}
+#show .bar i{display:block;height:100%;background:#ef4444}
+#show:hover{cursor:default}
+.help code{background:var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">ス</div><div>スライドカンタン<small>箇条書き→スライド</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+const KEY='slide-kantan.v1';
+const DEMO=`# 1次方程式の利用
+> 速さの問題を、図で考えよう
+
+# 今日のめあて
+- 速さ・時間・道のりの関係を図に表す
+- 方程式をつくって解く
+- 答えが問題に合うか確かめる
+
+? 弟が家を出て10分後、兄が追いかけた。
+弟は分速60m、兄は分速180m。兄は何分後に追いつく？
+! 5分後
+
+# 考えるヒント
+- 何を x にする？
+- 追いついたとき、2人の「道のり」は？
+  - 弟：60(x + 10) m
+  - 兄：180x m
+
+[timer 3] ペアで説明しよう
+
+# まとめ
+- 等しい量を見つけて方程式に
+- 解が問題に合うか確かめる`;
+function defaults(){return {v:1,decks:[{id:'k1',name:'お試し 速さの問題',src:DEMO,theme:'board',build:true,font:'ud'}],cur:'k1',sel:0}}
+let S=defaults();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+const DK=()=>S.decks.find(d=>d.id===S.cur)||S.decks[0];
+const FONT={ud:"'BIZ UDPGothic','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif",kyo:"'UD Digi Kyokasho NK-R','UD デジタル 教科書体 NK-R','YuKyokasho','Klee',serif",min:"'BIZ UDPMincho','Hiragino Mincho ProN',serif"};
+// ===== 書き方 → スライド =====
+function parse(src){const out=[];let cur=null;const push=()=>{if(cur&&(cur.title||cur.items.length||cur.big||cur.q||cur.timer!=null))out.push(cur);cur=null};const nw=()=>{push();cur={title:'',items:[],big:'',q:'',a:'',timer:null,label:''}};
+  src.split(/\r?\n/).forEach(raw=>{const l=raw.replace(/\s+$/,'');if(/^---+$/.test(l.trim())){push();return}
+    let m;if((m=l.match(/^#\s*(.*)$/))){nw();cur.title=m[1];return}
+    if((m=l.match(/^>\s*(.*)$/))){if(!cur||cur.items.length||cur.big||cur.q)nw();cur.big+=(cur.big?'\n':'')+m[1];return}
+    if((m=l.match(/^\?\s*(.*)$/))){nw();cur.q=m[1];cur.mode='q';return}
+    if((m=l.match(/^!\s*(.*)$/))){if(!cur)nw();cur.a+=(cur.a?'\n':'')+m[1];return}
+    if((m=l.match(/^\[timer\s+([\d.]+)\]\s*(.*)$/i))){nw();cur.timer=Math.max(.1,+m[1]);cur.label=m[2];return}
+    if((m=l.match(/^(\s*)[-・*]\s+(.*)$/))){if(!cur||cur.big||cur.q)nw();cur.items.push({lv:m[1].length>=2?1:0,t:m[2]});return}
+    if(!l.trim())return;
+    if(cur&&cur.mode==='q'&&!cur.a){cur.q+='\n'+l;return}
+    if(cur&&cur.items.length){cur.items.push({lv:0,t:l,plain:true});return}
+    if(!cur)nw();if(cur.big)cur.big+='\n'+l;else if(!cur.title&&!cur.items.length)cur.big=l;else cur.items.push({lv:0,t:l,plain:true})});
+  push();return out}
+// 1スライドの中身（build：箇条書きを何個まで見せるか / ans：答えを見せるか）
+function slideHTML(s,d,o={}){const step=o.step??99;let h='';
+  if(s.timer!=null){const left=o.left??s.timer*60;h=`${s.label?`<div class="q" style="text-align:center;font-size:8cqh;margin-bottom:.4em">${esc(s.label)}</div>`:''}<div class="tmr" style="font-size:${s.label?30:40}cqh">${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}</div>`}
+  else if(s.q){h=`${s.title?`<h1 style="font-size:7cqh">${esc(s.title)}</h1>`:''}<div class="q fit">${esc(s.q).replace(/\n/g,'<br>')}</div>${s.a?`<div><span class="a ${o.ans?'':'hid'}">${esc(s.a).replace(/\n/g,'<br>')}</span></div>`:''}`}
+  else if(s.big&&!s.items.length){h=`${s.title?`<h1 style="text-align:center;font-size:9cqh">${esc(s.title)}</h1>`:''}<div class="big fit">${esc(s.big).replace(/\n/g,'<br>')}</div>`}
+  else{let k=0;const lis=[];let open=0;s.items.forEach(it=>{if(it.lv===0)k++;const li=`<li class="${k>step&&d.build?'hid':''}" ${it.plain?'style="list-style:none;margin-left:-1.1em"':''}>${esc(it.t)}</li>`;
+      if(it.lv===1&&!open){lis.push('<ul>');open=1}else if(it.lv===0&&open){lis.push('</ul>');open=0}lis.push(li)});if(open)lis.push('</ul>');
+    h=`${s.title?`<h1 style="font-size:${s.items.length?9:13}cqh">${esc(s.title)}</h1>`:''}${s.big?`<div class="big" style="font-size:7cqh;margin-bottom:.3em">${esc(s.big)}</div>`:''}<ul class="fit">${lis.join('')}</ul>`}
+  return `<div class="sl T-${d.theme}" style="font-family:${FONT[d.font]||FONT.ud}"><div class="in">${h}</div>${o.pg?`<div class="pg">${o.pg}</div>`:''}</div>`}
+const stepsOf=(s,d)=>s.q&&s.a?1:(d.build&&!s.q&&!s.timer?s.items.filter(i=>i.lv===0).length:0);
+// 文字を枠いっぱいに：.fit の文字サイズを二分探索
+function fitAll(root){$$('.sl',root).forEach(sl=>{const f=$('.fit',sl);if(!f)return;const inn=$('.in',sl);const H=sl.clientHeight;if(!H)return;let lo=3,hi=f.classList.contains('big')?30:f.classList.contains('q')?16:12;
+  const hid=$$('.hid',sl);hid.forEach(x=>x.style.visibility='hidden');
+  for(let i=0;i<14;i++){const mid=(lo+hi)/2;f.style.fontSize=(H*mid/100)+'px';const ok=inn.scrollHeight<=inn.clientHeight+1&&inn.scrollWidth<=inn.clientWidth+1;if(ok)lo=mid;else hi=mid}f.style.fontSize=(H*lo/100)+'px'})}
+// ===== 画面 =====
+function render(){const d=DK();const sl=parse(d.src);S.sel=Math.min(S.sel,Math.max(0,sl.length-1));$('#tabs').innerHTML='';
+  $('#hdrR').innerHTML=`<select class="inp b" id="dSel">${S.decks.map(x=>`<option value="${x.id}" ${x===d?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn sm ghost" data-act="newD">＋</button>`;
+  $('#main').innerHTML=`<div class="sk"><div><div class="card"><div class="row"><input class="inp b" style="flex:1" data-dn value="${esc(d.name)}"><button class="btn sm warn" data-act="delD">消す</button></div>
+     <textarea class="inp w100" id="src" style="margin-top:8px" spellcheck="false">${esc(d.src)}</textarea>
+     <details class="help small" style="margin-top:6px"><summary>書き方</summary><div style="line-height:1.9"><code># 見出し</code> 新しいスライド　<code>- 項目</code> 箇条書き（2字下げで小項目）<br><code>&gt; 一言</code> 大きな一言　<code>? 問い</code> と <code>! 答え</code> 答えは押すまでかくれます<br><code>[timer 3] ことば</code> 3分タイマー　<code>---</code> ここで区切る</div></details></div></div>
+   <div><div class="card"><div class="row"><button class="btn main" data-act="show">▶ 映す</button>
+     <label>配色 <select class="inp" data-o="theme">${[['board','黒板'],['white','白'],['dark','黒'],['cream','クリーム'],['hc','見やすい（黄/黒）']].map(([k,n])=>`<option value="${k}" ${d.theme===k?'selected':''}>${n}</option>`).join('')}</select></label>
+     <label>書体 <select class="inp" data-o="font">${[['ud','UDゴシック'],['kyo','教科書体'],['min','明朝']].map(([k,n])=>`<option value="${k}" ${d.font===k?'selected':''}>${n}</option>`).join('')}</select></label>
+     <label class="ck"><input type="checkbox" data-oc="build" ${d.build?'checked':''}>箇条書きを1つずつ</label><button class="btn sm" data-act="print">🖨 配布用</button></div></div>
+    <div id="big">${sl[S.sel]?slideHTML(sl[S.sel],d,{pg:`${S.sel+1}/${sl.length}`}):'<div class="empty">左に書くとスライドになります</div>'}</div>
+    <div class="thumbs" style="margin-top:10px">${sl.map((s,i)=>`<div class="th ${i===S.sel?'on':''}" data-th="${i}">${slideHTML(s,d,{ans:true})}<span class="n">${i+1}</span></div>`).join('')}</div></div></div>`;
+  requestAnimationFrame(()=>fitAll($('#main')))}
+// ===== 映す =====
+let SH=null,TM=null;
+function show(i=0){const d=DK();const sl=parse(d.src);if(!sl.length)return;SH={i,step:0,ans:false,sl,d,left:null,run:false};const el=document.createElement('div');el.id='show';document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){stop();return}nav(e.clientX<innerWidth*.25?-1:1)});el.requestFullscreen?.().catch(()=>{});paintS()}
+function paintS(){const el=$('#show');if(!el)return;const s=SH.sl[SH.i];if(s.timer!=null&&SH.left==null)SH.left=s.timer*60;
+  el.innerHTML=slideHTML(s,SH.d,{step:SH.d.build?SH.step:99,ans:SH.ans,left:SH.left,pg:`${SH.i+1}/${SH.sl.length}`})+`<div class="bar"><i style="width:${(SH.i+1)/SH.sl.length*100}%"></i></div><button data-x style="position:fixed;right:8px;top:8px;opacity:.25;background:#fff;border-radius:8px;padding:2px 10px">✕</button>`;fitAll(el)}
+function nav(dir){const s=SH.sl[SH.i];const st=stepsOf(s,SH.d);
+  if(dir>0){if(s.timer!=null&&!SH.run&&SH.left>0){startT();return}if(s.q&&s.a&&!SH.ans){SH.ans=true;paintS();return}if(!s.q&&SH.d.build&&SH.step<st){SH.step++;paintS();return}if(SH.i<SH.sl.length-1){SH.i++;reset()}}
+  else{if(SH.i>0){SH.i--;reset();const p=SH.sl[SH.i];SH.step=stepsOf(p,SH.d);SH.ans=true;paintS();return}}paintS()}
+function reset(){SH.step=0;SH.ans=false;SH.left=null;SH.run=false;clearInterval(TM)}
+function startT(){SH.run=true;const end=Date.now()+SH.left*1000;clearInterval(TM);TM=setInterval(()=>{SH.left=Math.max(0,Math.round((end-Date.now())/1000));paintS();if(SH.left<=0){clearInterval(TM);SH.run=false;beep()}},250)}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}}
+function stop(){clearInterval(TM);$('#show')?.remove();SH=null;if(document.fullscreenElement)document.exitFullscreen?.()}
+document.addEventListener('keydown',e=>{if(!SH)return;if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();nav(1)}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();nav(-1)}else if(e.key==='Escape')stop();else if(e.key==='b'||e.key==='.'){const el=$('#show');el.style.opacity=el.style.opacity==='0'?'1':'0'}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&SH)stop()});
+const ACT={
+  show(){show(S.sel)},
+  async newD(){const r=await dialogOpen('新しいスライド',`<input class="inp w100" name="n" placeholder="名前">`,[['やめる','ghost','no'],['作る','main','ok']]);if(r.v!=='ok')return;const d={id:uid(),name:r.data.n||'スライド',src:'# 見出し\n- 項目',theme:DK().theme,build:true,font:DK().font};S.decks.push(d);S.cur=d.id;S.sel=0;save();render()},
+  async delD(){if(S.decks.length<2)return toast('1つ以上必要です');if(await confirmBox(`「${DK().name}」を消しますか？`,'消す','warn')){S.decks=S.decks.filter(x=>x!==DK());S.cur=S.decks[0].id;save();render()}},
+  async print(){const r=await dialogOpen('配布用に印刷',`<label class="row">1ページに <select class="inp" name="n"><option value="6">6枚</option><option value="4">4枚</option><option value="2">2枚</option><option value="1">1枚（横）</option></select></label><label class="ck"><input type="checkbox" name="memo" checked>横にメモ欄（6枚・4枚のとき）</label><label class="ck"><input type="checkbox" name="wh" checked>白い配色で印刷（インク節約）</label>`,[['やめる','ghost','no'],['印刷','main','ok']]);if(r.v!=='ok')return;
+    const d={...DK()};if(r.data.wh)d.theme='white';const sl=parse(d.src),n=+r.data.n;const box=document.createElement('div');box.style.cssText='position:absolute;left:-9999px;width:600px';document.body.appendChild(box);
+    box.innerHTML=sl.map(s=>slideHTML(s,d,{ans:true})).join('');$$('.sl',box).forEach(x=>x.style.border='1px solid #999');fitAll(box);const html=[...box.children].map(x=>x.outerHTML);box.remove();
+    if(n===1){printHTML(html.map(h=>`<div style="page-break-after:always;width:100%">${h}</div>`).join(''),'A4 landscape','8mm');return}
+    const memo=r.data.memo&&n>=4;const per=n;let out='';for(let i=0;i<html.length;i+=per){out+=`<div style="page-break-after:always;display:grid;grid-template-columns:${n===2?'1fr':memo?'1fr 1fr':'1fr 1fr'};gap:5mm;font-family:sans-serif">${html.slice(i,i+per).map((h,k)=>memo?`<div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:center"><div style="width:100%">${h}</div><div style="height:100%;background:repeating-linear-gradient(#fff 0 7mm,#999 7mm calc(7mm + .2mm))"></div></div>`:`<div>${h}</div>`).join('')}</div>`}
+    printHTML(out,'A4 portrait','10mm')}};
+document.addEventListener('click',e=>{const th=e.target.closest('[data-th]');if(th){S.sel=+th.dataset.th;save();render();return}const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
+let tmr=null;document.addEventListener('input',e=>{if(e.target.id==='src'){const d=DK();d.src=e.target.value;save();
+  // カーソルのある行のスライドを選ぶ
+  const before=e.target.value.slice(0,e.target.selectionStart);S.sel=Math.max(0,parse(before).length-1);
+  clearTimeout(tmr);tmr=setTimeout(()=>{const sl=parse(d.src);$('#big').innerHTML=sl[S.sel]?slideHTML(sl[S.sel],d,{pg:`${S.sel+1}/${sl.length}`}):'';$('.thumbs').innerHTML=sl.map((s,i)=>`<div class="th ${i===S.sel?'on':''}" data-th="${i}">${slideHTML(s,d,{ans:true})}<span class="n">${i+1}</span></div>`).join('');fitAll($('#main'))},300)}});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset,k=DK();if(el.id==='dSel'){S.cur=el.value;S.sel=0;save();render();return}if(d.dn!=null){k.name=el.value;save();render();return}if(d.o){k[d.o]=el.value;save();render();return}if(d.oc){k[d.oc]=el.checked;save();render()}});
+window.addEventListener('resize',()=>{if(SH)paintS();else fitAll($('#main'))});
+$('#logo').onclick=()=>render();
+load();render();registerSW();
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,UklGRk4MAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJ4CAAABCjm2bauN9P+33NwTYO5hVNjcMfMIymMpmEGl1SF3zswQFWVclVn6WgtM0m0I73svIhxIkho3uxBURJJzh0Mv4KgMiXekHTgzPv3gw8JmXtAWPjyYHj9zICHpLbhG2RKSh65NPl9J84G0lee8dsiRQRuDV0ce7TxZz0tmKSOrIDOjlNQnnaOObPlGRolj+9LsRi6SdrMoQ5CZmohszF5qOyb1D1rknntvSk+/+4a7q3S80T2ONW/jg2vf/Va+GVFGJi0T+Xa37YKv13vueTlfaiJN5Pm5Gp1e3cGZ3lGdAz1Y1zUDeXUuzyg1k5Q5dQy1TNs9UXilAZrIxG5qDXrqRR9vA84XNrIkHJvLu9IYVeaMyYh6dbPftGZmbepI0uL1tNRmxeh0hPGNNGZ5w2S0G0MPlVcqCiBXnA6pY1ulIsiWDSWBJ5byQiFElnSIL7iXXa+K3UBoogx+sG8q7woMVTjQpbxcKpJwgHjuW4pEArm0z7O/nemdhDNH+xrl6VgomFD7iA873uQZGiimwffau1Ufmutuj/Hc+ztmeGD8rZ5Ve6+0iEarxm//WFpE83G7r9gLeaGQIlqawPvRMGHUwiM8vJVHTFC2DruQsFOdjTlZmXg+Q4aS7uCGRFRQ9KDjtepq1MXmOCFdXKgYk+fYN5bsX5aIC4ruP5MKNO1MR6DFRKfRMf0AHQ8+5EQGxRbRYZvoMPnvJ/4U/I3wv9f4v0v4v6v4/wv4/2v4/8v4cQV8XPQHxHX4cSl+XI2fF+DnNfB5GX5eiZ4X/wF5PX5dAr6ugl8Xgq9rwdfl8OuK8HVR+Loufl0avq4O3xeA72vA92Xg+0rwfTH4vh58XxK+rwrfF4bva6P35eHPFaCfi4A/14F+LuVPPlcDfy6IVlA4IIoJAAAwJgCdASpgAGAAPmEkj0UkIiEZyjUkQAYEs4BncmxsolgDeEsAv+wDwd71/N3DKxr9bOpf3Xvn8Ah3faBd5u+1/1fQ/65eaj6W/6LwmfvH+69gT+hf3f/o/dH8sGix6n/7/uF/zP+t/8P1uOpL/XFp7+BBE5n9PeAYmIH4LZCtKE199dUD1yODZb9PhS3Qd0HYRjATogY/eZCvX3sWRoaGq1mAJqbjo2zR93KRo7rof4QJeVwypsmbO0Dg1nDlDwtwgOXWmH7ZOaeDsrJC6zgTfr1j/Er3x3UvxGMcVYFPYQBGpeFs9lroQ8pJur/1ZUBRA4tzNAPex3ISav7SwnWUGzYrfj1uYbmeJi5dArSdZA8T5Egp4l0RkNqkp8WhOAPWhsSYejDwLhmxc6AEDBvt3jIkoxcO6umLwAD+/8MKaP/mId36NBGjkcTxJYe8V6tJknlKV4+WZB5ZgagF/0kSqKyWnAVWySb0B18t8nz2wvhvpU9MJJls6gLWxzzihVh11Ar36YC+LpOpRScMttF+D0IVBSrVsFJrutM9+fN+wYeUHf8I+CuGyK28CgskeHZMVvY+6+fcA7JGjmFYofuLd2dq0747lQc64WYnIhVQj63sQRGUUqwtf4FRMkEPsfgieXObpvJTQ9ofpmsxRxGqeotkQV+Dp69pW+fhWnxvqsbo54isQFnS4mgwnXNp3BN7W6MZQ+bU0Txli7JuAqAKfAXDEolxXgFmQPO3aNTpUglAmaEXg2wXror+9+to+QFyqE27oCX3dWELMoPzIHz1bl4HVA3z/EOHNo//EpAHTbs8QpSMy7ZlExUBAquxLypK1jzUyvkZ7Fm6s5gZIzZYMLKvzBtx1Rgx0we110ZF3WL8RSxmWf+Dt9QPB5GVNOx57KXdL671tVpD8WZ6igu2/+xMxqbb0pqN6gpKESFLHMc/79V+EXDMSdf+XwMOeo1Ije+4Ve2R7jl547/+mhy7sFKFH55wXOz58uBoce47OT23ldLJK6d5hucZPtBHk1U0tko8L+UoCVvQSfvcc3zHLlfDyldciqNM1Kazjxfje9rNrgI13MAJOVZPzE4KGSD8UabSXRT/TJZzFNN8+K5GVf/s4cMbFhZr21FO3IbKyeAZhUrmK1Y25VdW+bicacjaBZ+yDjZl/zNnun6jF6Zlpw2zYPsq5ATOj0FNlAHIGbsEU8SWLiFxfdPp7jlKKMfbbGydBK+u/vTcT+AlvaLdTrjcIoz29ViTis3o8WQfFdtJvPA3TRTy0PTcG2aNWV/vjn8AvSKuM75MwrFtP0f8U/oiXSWq44GzQwf6BzU8O3A4XMOGxQJlrJXtzHMzWVpt0FBH4FlFoWgBz99uUxS7kdm3x8ZaGWBwI0II8HOMTSIlZLm4oQN8x3EgvZbgxsOeTZF0aj5d3/0XEwQHo3s5DDFkw/qD2JodGocQAbIiaVAu8PhH1Z6kewu0fDinxHP8RMEv+q6iHNNT8ktYzC+0WdtInsibdDvVTcmSlgdmGvUa1624wDr0lnngYkedJ7ImaRqVjleeb+oJK/YwLT5CNrvNyMyKuWmlOEfKgI9iriuNpclVPYhocaf60hfW+hbjZDPl9QU1gECeyGxrw3EYdRIo4GQFG5irBywEu0IrZO0Zh35hAgue7o/Zt6yJr62NqV/jgi7mLA40SId9kTixsqJAgVJ35l0Jrc1bcZiI6JgJpXmSDWu0ntK0ZYq0qP5z8UFgP8GFEQfViXdL8dWbfpldOR08TQBKobxMRbmZZeUpdbmZusxu4idAnZksosmMaE1avSx0EDvYXS594MDS6bDPTO2EaIgraF1FA0dbYgtXUxV1YKJ03Ffp2V0p+EW7Ium/ePxp+3+bDoMbuSXZhlCN/3hmeKpIqsxvuSTPcALlMBNWER06ahExhrk++QtmiLklvb6f3OMiJUWEtjDNoG/FKgN2N4UFrlgMW4FkONWRsKweMyYyAm+ryEGev33GulID+X3VG0aNnkn8nYrxT/niu3vfB6lfXmbm1/dvuNkmf+G0N6UVo4GxM1NZpV6bduyXo1IAbkk4Nb0SC02HfPj7dWWOkVBBHfVY/8XBwDA+qaW24odHkTCGo0d/wgR+X1Ud5t9+b3NjP0bL9ExWwFXSx0bC+5pS220Jflh8OR0W0Iu7ns2UB3pkDopwfLNWFThcXEDmFwHUdxRJWYk/aIAvQMV3Hbc0cA2YI7OnViYMV/IcPijGtqG8NrWHsb1Qx2GH5xvSeIs73BqtOmq0ux/EWvkPwOC1jdQo/DxnOkDiYbLA8egF2+NvbvjekdGwQS0sPie8GQILCyBJ9g0AYHevTn8nvDzhwXg6ZNYWpFxAix+B+yXENJAN6VrdIqa8iWf0A/M5W78x1fFyhd0Crr5fJPY++ZHoULVCIMA3fqxWIC8qJMHzz26r3bpJISUxmg/X9eHYrhq5KvrM6RKehwSmSKc3h1eKtn1qffyd3uKFtFyQJhYx0UxrTjUnEAILmiLU+o04B6Ub+1tnGcyvSbkO3WOGTYHiOE3rak4nF77Ztvk803Dtff0Ii8XPmeF0/DattmMnP2j33NeOGs291W13OgpF+aFJqZW0Zcm5o1F6fHMuXjgMGdp56xD7Zm1Sstbr063pSC0S98rQr/j0a/KLK5Xl6q23soct7EOQ58wJut6mxKg9G/lsZ0zNE3aBl3gJiFO+FVH8oePoahfxuq2AcLH1XfRv+wxzQViJOxbHt7tDBC3hBr2pO2BeS+5j6p8ZQoD5jt6xSc2fg3DQHu4dpI+buIClflrJQufFJ/+fEJ+6nxyYAAWhr3SedwqbjGOtAVB/emj8px4OP3P5Q1d/v1RN+auYE12FeJf2reuc+OQm9ujWA7JPhXU9xNTA4gPKu5wM4cNBH8YhwJWNslMN5Cc6rqS8aPLCpfEeTG3J6xJn/zCntDPGLVjuDHWiJzkYDqPOGL6Jvnv6tbSiqq4QtOzZBJ9nmzfTLWmiG3V38a/qNn/cwg4LRit/1yqrQSDGJxwZ5OFmxSuS35Je0W0rl17M9J3I3IDLTDTdKTjgHsqwnPrE0Ji/VQ5eYDk7pCDO9U9XjgA3gWL4GOw4L9ajf258u4LyYAE+3FEa7TRkrraUQMF9Xg2lqrSvCe/J3Udn/P7qB2I2ojf7Rng2B7RInC84vHYO8NWkD7gs/30ClxPfk9jI+Vu8u5VEGK18F0qvzpsDVCE+bSkRj/5eLW3AyBVY2iCf+IeAMsu95zkqYK55T3zamAA=';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('span');b.className='zm-badge';b.title='ぞえもんの先生アプリ';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>
